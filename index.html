@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boletea - Verificación de Boleto</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Lexend', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #2d2a16 0%, #121212 70%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        /* Encabezado / Logo */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 40px;
+        }
+        .header span {
+            color: #e5c158;
+        }
+
+        /* Insignia Verificación QR */
+        .qr-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(39, 174, 96, 0.1);
+            border: 1px solid rgba(39, 174, 96, 0.4);
+            color: #2ecc71;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+        }
+
+        /* Círculo de Check con animación sutil */
+        .check-circle {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 2px solid #2ecc71;
+            background-color: rgba(46, 204, 113, 0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 25px auto;
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.2);
+        }
+        .check-circle svg {
+            width: 45px;
+            height: 45px;
+            fill: none;
+            stroke: #2ecc71;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Títulos de estado */
+        .status-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .status-title span {
+            color: #e5c158;
+        }
+        .status-subtitle {
+            color: #a0a0a0;
+            font-size: 14px;
+            font-weight: 300;
+            margin-bottom: 35px;
+            padding: 0 10px;
+        }
+
+        /* Tarjeta de Detalles del Comprobante */
+        .ticket-card {
+            background-color: rgba(30, 30, 30, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+        }
+
+        .card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+        }
+
+        .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #7a7a7a;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .badge-valid {
+            background-color: rgba(46, 204, 113, 0.15);
+            color: #2ecc71;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        /* Información del evento específica */
+        .event-title {
+            color: #e5c158;
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        /* Botón de Acción Principal */
+        .btn-redirect {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            background-color: #dcb342;
+            color: #121212;
+            border: none;
+            padding: 16px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.2s;
+            margin-bottom: 20px;
+        }
+        .btn-redirect:hover {
+            background-color: #c9a136;
+        }
+
+        /* Sección de redirección automática */
+        .countdown-text {
+            font-size: 13px;
+            color: #7a7a7a;
+        }
+        .countdown-text span {
+            font-weight: 600;
+            color: #a0a0a0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#e5c158" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle;">
+                <path d="M4 6H20V9C18.9 9 18 9.9 18 11C18 12.1 18.9 13 20 13V16H4V13C5.1 13 6 12.1 6 11C6 9.9 5.1 9 4 9V6Z" stroke="#e5c158" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Boletea<span>.</span>
+        </div>
+
+        <div class="qr-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Verificación QR
+        </div>
+
+        <div class="check-circle">
+            <svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+        </div>
+
+        <h1 class="status-title">Boleta <span>validada</span></h1>
+        <p class="status-subtitle">Tu entrada ha sido verificada con éxito. ¡Disfruta del evento!</p>
+
+        <div class="ticket-card">
+            <div class="card-row">
+                <div>
+                    <div class="label">Comprobante</div>
+                    <div class="value" id="live-clock" style="color: #a0a0a0; font-weight: 400; font-size: 13px;">Cargando fecha...</div>
+                </div>
+            </div>
+
+            <div class="card-row" style="margin-bottom: 24px;">
+                <div>
+                    <div class="label">Boleto</div>
+                    <div class="value">#19372837</div>
+                </div>
+                <div class="badge-valid">VÁLIDA</div>
+            </div>
+
+            <div class="card-grid">
+                <div>
+                    <div class="label">Evento</div>
+                    <div class="event-title">Jorge Medina</div>
+                    <div class="value" style="font-size: 12px; color: #a0a0a0; font-weight: 400; margin-top: 4px;">
+                        Palenque de la Feria de Durango<br>
+                        Palenque Vicente Fernández<br>
+                        3 de Julio de 2026, 23:00 Hrs
+                    </div>
+                </div>
+                <div>
+                    <div class="label">Zona</div>
+                    <div class="value" style="font-size: 18px; color: #e5c158;">GRADAS</div>
+                </div>
+            </div>
+        </div>
+
+        <a href="https://boletea.com" class="btn-redirect" id="btn-link">
+            Ir a Boletea Oficial
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+        </a>
+
+        <div class="countdown-text">
+            Redirigiendo automáticamente en <span id="countdown">5s</span>
+        </div>
+    </div>
+
+    <script>
+        // 1. Reloj Actualizado al entrar
+        function updateClock() {
+            const now = new Date();
+            
+            const opcionesFecha = { day: '2-digit', month: 'short', year: 'numeric' };
+            let fechaFormateada = now.toLocaleDateString('es-ES', opcionesFecha).replace('.', '');
+            
+            let horas = now.getHours();
+            const minutos = String(now.getMinutes()).padStart(2, '0');
+            const ampm = horas >= 12 ? 'p. m.' : 'a. m.';
+            
+            horas = horas % 12;
+            horas = horas ? horas : 12; // El formato de hora '0' debería ser '12'
+            const horasFormateadas = String(horas).padStart(2, '0');
+
+            const tiempoFinal = `${fechaFormateada}, ${horasFormateadas}:${minutos} ${ampm}`;
+            document.getElementById('live-clock').innerText = tiempoFinal;
+        }
+        
+        // Ejecutar el reloj inmediatamente al cargar
+        updateClock();
+
+        // 2. Contador de 5 segundos y redirección
+        let segundos = 5;
+        const countdownElement = document.getElementById('countdown');
+        const urlRedireccion = "https://boletea.com"; // Cambiar aquí por el link real de ser necesario
+
+        const intervalo = setInterval(() => {
+            segundos--;
+            countdownElement.innerText = segundos + "s";
+            
+            if (segundos <= 0) {
+                clearInterval(intervalo);
+                window.location.href = urlRedireccion;
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
